@@ -9,7 +9,9 @@ import { useTheme } from '@/hooks/use-theme';
 import {
   getCalculatedFirstWavePeriods,
   TASK_CRITERIA_LIST,
-  PARTNER_PERKS,
+  OFFICIAL_REDEEM_LIST_URL,
+  OFFICIAL_RULES_URL,
+  COIN_PAYOUT_NOTICE,
   UPCOMING_CAMPAIGN,
   UPCOMING_SCHEDULE_RANGES,
 } from '@/services/periods';
@@ -58,8 +60,8 @@ export default function TasksScreen() {
           <Text style={[styles.superTitle, { color: theme.primary }]}>運動部 115 年揮汗有禮</Text>
           <Text style={[styles.mainTitle, { color: theme.text }]}>任務辦法與時程總覽</Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            延續活動 9/29 (二) 10:00 已正式登場！採 10 週累積制「揮汗任務卡」，首波加碼券可兌換至
-            12/31。
+            延續活動（9/29 ~ 12/06，10
+            週累積制「揮汗任務卡」）已結束，已停止受理上傳；首波加碼券可兌換至 12/31。
           </Text>
         </View>
 
@@ -115,7 +117,7 @@ export default function TasksScreen() {
                 activeTab === 'perks' && styles.segmentTextActive,
               ]}
             >
-              好禮兌換通路
+              兌換與公告
             </Text>
           </TouchableOpacity>
         </View>
@@ -127,13 +129,13 @@ export default function TasksScreen() {
             <View
               style={[
                 styles.upcomingCampaignCard,
-                { backgroundColor: theme.cardBackground, borderColor: '#10B981' },
+                { backgroundColor: theme.cardBackground, borderColor: '#94A3B8' },
               ]}
             >
               <View style={styles.upcomingHeaderRow}>
-                <View style={[styles.upcomingBadge, { backgroundColor: '#10B981' }]}>
+                <View style={[styles.upcomingBadge, { backgroundColor: '#64748B' }]}>
                   <Ionicons name="sparkles" size={13} color="#ffffff" />
-                  <Text style={styles.upcomingBadgeText}>9/29 延續活動重磅回歸</Text>
+                  <Text style={styles.upcomingBadgeText}>延續活動已結束</Text>
                 </View>
                 <View style={[styles.upcomingPill, { backgroundColor: theme.primaryLight }]}>
                   <Text style={[styles.upcomingPillText, { color: theme.primary }]}>
@@ -272,7 +274,7 @@ export default function TasksScreen() {
                   <Ionicons name="person-circle" size={15} color="#0284C7" />
                   <Text style={[styles.upcomingNoteText, { color: theme.text }]}>
                     <Text style={{ fontWeight: '800' }}>舊帳號免重註冊：</Text>
-                    9/29 開放後直接一鍵快登；新參加者將重啟註冊。
+                    已註冊者可一鍵快登，查詢審查結果與下載證書。
                   </Text>
                 </View>
                 <View style={styles.upcomingNoteRow}>
@@ -301,7 +303,7 @@ export default function TasksScreen() {
               >
                 <Ionicons name="calendar-outline" size={15} color={theme.primary} />
                 <Text style={[styles.toggleWeeksBtnText, { color: theme.primary }]}>
-                  {showUpcomingWeeks ? '收合 10 週延續時程預告' : '展開 10 週延續時程預告'}
+                  {showUpcomingWeeks ? '收合 10 週延續時程' : '展開 10 週延續時程'}
                 </Text>
                 <Ionicons
                   name={showUpcomingWeeks ? 'chevron-up' : 'chevron-down'}
@@ -363,7 +365,7 @@ export default function TasksScreen() {
                     </View>
                   ))}
                   <Text style={[styles.upcomingScheduleTip, { color: theme.textMuted }]}>
-                    * 9/29 (二) 10:00 官方正式上線後，小幫手將自動切換為最新 10 週即時時程表。
+                    * 延續活動上傳已於 12/06 24:00 截止；證書與運動幣結果請以官網公告為準。
                   </Text>
                 </View>
               )}
@@ -507,8 +509,8 @@ export default function TasksScreen() {
                   延續活動三大任務標準維持完全相同！
                 </Text>
                 <Text style={[styles.criteriaNoticeDesc, { color: theme.textSecondary }]}>
-                  9/29 延續活動開跑後，依然擇一完成「時間 30 分鐘」、「步數 8,000
-                  步」或「距離健走跑步 5km / 自行車 15km」即可。小幫手的「截圖預檢」演算法完全通用！
+                  延續活動採用相同標準：擇一完成「時間 30 分鐘」、「步數 8,000 步」或「距離健走跑步
+                  5km / 自行車 15km」即可。小幫手的「截圖預檢」演算法完全通用！
                 </Text>
               </View>
             </View>
@@ -621,9 +623,9 @@ export default function TasksScreen() {
                   加碼券折抵說明（首波加碼券適用至 12/31）
                 </Text>
                 <Text style={[styles.perksNoticeDesc, { color: theme.textSecondary }]}>
-                  以下 5 大通路優惠適用於首波活動已核發之 50 元加碼券（兌換期限至 115 年 12 月 31
-                  日止）。9/29 開跑之延續活動獎勵改為累積制「數位完成證書」與「116 年 500
-                  元運動幣抽籤（限量 5 萬份）」，非每週直接發放超商加碼券。
+                  首波活動已核發之加碼券，兌換期限至 115 年 12 月 31
+                  日止。延續活動獎勵為累積制「數位完成證書」與「116 年 500 元運動幣抽籤（限量 5
+                  萬份）」，非每週直接發放加碼券。
                 </Text>
               </View>
             </View>
@@ -632,140 +634,85 @@ export default function TasksScreen() {
               <View style={[styles.perksBadgePill, { backgroundColor: theme.primaryLight }]}>
                 <Ionicons name="storefront" size={13} color={theme.primary} />
                 <Text style={[styles.perksBadgePillText, { color: theme.primary }]}>
-                  官方 5 大合作通路兌換品項
+                  兌換商品以官網為準
                 </Text>
               </View>
               <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                各商家加碼優惠與兌換商品清單
+                合作店家與可兌換商品清單
               </Text>
               <Text style={[styles.sectionSubtitle, { color: theme.textSecondary }]}>
-                首波審核通過後獲得之 50 元加碼券（可折抵至 12/31）。點選下方商家可直接在 App
-                內瀏覽或以外部瀏覽器開啟官方商品明細。
+                為避免與官網資訊不同步，App 不內建商品與加碼資訊，請直接查看官網最新清單。
               </Text>
             </View>
 
-            <View style={styles.perksGrid}>
-              {PARTNER_PERKS.map((perk) => (
-                <View
-                  key={perk.name}
-                  style={[
-                    styles.perkCard,
-                    { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
-                  ]}
+            <View
+              style={[
+                styles.perkCard,
+                { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
+              ]}
+            >
+              <View style={styles.urlBox}>
+                <Ionicons name="link-outline" size={13} color={theme.textMuted} />
+                <Text
+                  style={[styles.urlText, { color: theme.textMuted }]}
+                  numberOfLines={1}
+                  ellipsizeMode="middle"
                 >
-                  {/* Top Row: Name & Badge */}
-                  <View style={styles.perkTopRow}>
-                    <View style={styles.perkTitleGroup}>
-                      <View
-                        style={[
-                          styles.perkVendorIconCircle,
-                          { backgroundColor: theme.backgroundElement },
-                        ]}
-                      >
-                        <Ionicons
-                          name={
-                            perk.id === 'vendor-1' ||
-                            perk.id === 'vendor-2' ||
-                            perk.id === 'vendor-3'
-                              ? 'storefront-outline'
-                              : perk.id === 'vendor-5'
-                                ? 'cart-outline'
-                                : 'barbell-outline'
-                          }
-                          size={18}
-                          color={theme.primary}
-                        />
-                      </View>
-                      <View>
-                        <Text style={[styles.perkName, { color: theme.text }]}>{perk.name}</Text>
-                        <Text style={[styles.perkItemCount, { color: theme.primary }]}>
-                          {perk.itemCountText}
-                        </Text>
-                      </View>
-                    </View>
-                    <View style={[styles.perkBadge, { backgroundColor: theme.primaryLight }]}>
-                      <Text style={[styles.perkBadgeText, { color: theme.primary }]}>
-                        {perk.badge}
-                      </Text>
-                    </View>
-                  </View>
+                  {OFFICIAL_REDEEM_LIST_URL}
+                </Text>
+              </View>
+              <View style={styles.actionButtonsRow}>
+                <TouchableOpacity
+                  style={[styles.primaryActionBtn, { backgroundColor: theme.primary }]}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/browser',
+                      params: { initialUrl: OFFICIAL_REDEEM_LIST_URL },
+                    })
+                  }
+                >
+                  <Ionicons name="browsers-outline" size={15} color="#ffffff" />
+                  <Text style={styles.primaryActionBtnText}>App 內開啟官網清單</Text>
+                </TouchableOpacity>
 
-                  <Text style={[styles.perkTag, { color: theme.primaryDark }]}>{perk.tag}</Text>
-                  <Text style={[styles.perkDesc, { color: theme.textSecondary }]}>
-                    {perk.description}
+                <TouchableOpacity
+                  style={[
+                    styles.secondaryActionBtn,
+                    { borderColor: theme.cardBorder, backgroundColor: theme.cardBackground },
+                  ]}
+                  onPress={() => Linking.openURL(OFFICIAL_REDEEM_LIST_URL)}
+                >
+                  <Ionicons name="open-outline" size={15} color={theme.text} />
+                  <Text style={[styles.secondaryActionBtnText, { color: theme.text }]}>
+                    外部開啟
                   </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
 
-                  {/* Highlights */}
-                  {perk.highlights && perk.highlights.length > 0 && (
-                    <View
-                      style={[
-                        styles.highlightsContainer,
-                        { backgroundColor: theme.backgroundElement },
-                      ]}
-                    >
-                      <Text style={[styles.highlightsTitle, { color: theme.textSecondary }]}>
-                        熱門推薦兌換品項：
-                      </Text>
-                      <View style={styles.highlightsWrap}>
-                        {perk.highlights.map((h, i) => (
-                          <View
-                            key={i}
-                            style={[
-                              styles.highlightChip,
-                              {
-                                backgroundColor: theme.cardBackground,
-                                borderColor: theme.cardBorder,
-                              },
-                            ]}
-                          >
-                            <Text style={[styles.highlightChipText, { color: theme.text }]}>
-                              {h}
-                            </Text>
-                          </View>
-                        ))}
-                      </View>
-                    </View>
-                  )}
-
-                  {/* Official URL display */}
-                  <View style={[styles.urlBox, { backgroundColor: theme.backgroundElement }]}>
-                    <Ionicons name="link-outline" size={13} color={theme.textMuted} />
-                    <Text
-                      style={[styles.urlText, { color: theme.textMuted }]}
-                      numberOfLines={1}
-                      ellipsizeMode="middle"
-                    >
-                      {perk.url}
-                    </Text>
-                  </View>
-
-                  {/* Action Buttons */}
-                  <View style={styles.actionButtonsRow}>
-                    <TouchableOpacity
-                      style={[styles.primaryActionBtn, { backgroundColor: theme.primary }]}
-                      onPress={() =>
-                        router.push({ pathname: '/browser', params: { initialUrl: perk.url } })
-                      }
-                    >
-                      <Ionicons name="browsers-outline" size={15} color="#ffffff" />
-                      <Text style={styles.primaryActionBtnText}>App 內瀏覽商品清單</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={[
-                        styles.secondaryActionBtn,
-                        { borderColor: theme.cardBorder, backgroundColor: theme.cardBackground },
-                      ]}
-                      onPress={() => Linking.openURL(perk.url)}
-                    >
-                      <Ionicons name="open-outline" size={15} color={theme.text} />
-                      <Text style={[styles.secondaryActionBtnText, { color: theme.text }]}>
-                        外部開啟
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              ))}
+            {/* 500 元運動幣公告 */}
+            <View
+              style={[
+                styles.perksNoticeCard,
+                { backgroundColor: theme.cardBackground, borderColor: theme.primary },
+              ]}
+            >
+              <Ionicons name="megaphone" size={20} color={theme.primary} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[styles.perksNoticeTitle, { color: theme.text }]}>
+                  116 年 500 元運動幣公告
+                </Text>
+                <Text style={[styles.perksNoticeDesc, { color: theme.textSecondary }]}>
+                  {COIN_PAYOUT_NOTICE}
+                </Text>
+                <TouchableOpacity onPress={() => Linking.openURL(OFFICIAL_RULES_URL)}>
+                  <Text
+                    style={[styles.perksNoticeDesc, { color: theme.primary, fontWeight: '800' }]}
+                  >
+                    查看官網任務辦法 ›
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
             {/* Offline usage warning */}

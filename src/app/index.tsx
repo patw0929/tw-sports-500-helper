@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemePickerModal } from '@/components/theme-picker-modal';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme, useThemeContext } from '@/hooks/use-theme';
-import { getCurrentPeriod, PARTNER_PERKS } from '@/services/periods';
+import { getCurrentPeriod, OFFICIAL_REDEEM_LIST_URL } from '@/services/periods';
 import { getActiveProfile, getProfiles, setActiveProfile } from '@/services/storage';
 import { maskId, maskPhone, UserProfile } from '@/types/sports500';
 
@@ -177,7 +177,7 @@ export default function HomeScreen() {
           </Text>
           <Text style={[styles.periodHintText, { color: theme.textSecondary }]}>
             {currentPeriod.isUploadClosed
-              ? '本期活動已結束受理上傳。'
+              ? '延續活動已於 12/06 結束，已停止受理上傳。審查結果、證書與運動幣公告請至官網查詢。'
               : '全新 10 週「揮汗任務卡」集點活動！每週審核通過集 1 點，集滿 9 點達標！每週每人限上傳一次。'}
           </Text>
         </View>
@@ -394,70 +394,40 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Merchant Merchandise Showcase */}
+        {/* 兌換商品：一律連到官網，App 不內建商品資訊 */}
         <View style={styles.sectionHeaderRow}>
           <Text style={[styles.sectionHeading, { color: theme.text, marginTop: 0 }]}>
-            各商家兌換商品列表
+            兌換商品與合作店家
           </Text>
-          <TouchableOpacity
-            style={styles.sectionMoreLink}
-            onPress={() => router.push({ pathname: '/tasks', params: { tab: 'perks' } })}
-          >
-            <Text style={[styles.sectionMoreText, { color: theme.primary }]}>查看完整說明</Text>
-            <Ionicons name="chevron-forward" size={14} color={theme.primary} />
-          </TouchableOpacity>
         </View>
 
-        <View style={styles.vendorRowList}>
-          {PARTNER_PERKS.map((perk) => (
-            <TouchableOpacity
-              key={perk.id}
-              style={[
-                styles.vendorRowCard,
-                { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
-              ]}
-              onPress={() =>
-                router.push({ pathname: '/browser', params: { initialUrl: perk.url } })
-              }
-            >
-              <View style={styles.vendorRowLeft}>
-                <View style={[styles.vendorIconPill, { backgroundColor: theme.primaryLight }]}>
-                  <Ionicons
-                    name={
-                      perk.id === 'vendor-1' || perk.id === 'vendor-2' || perk.id === 'vendor-3'
-                        ? 'storefront-outline'
-                        : perk.id === 'vendor-5'
-                          ? 'cart-outline'
-                          : 'barbell-outline'
-                    }
-                    size={16}
-                    color={theme.primary}
-                  />
-                </View>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <View style={styles.vendorRowNameRow}>
-                    <Text style={[styles.vendorRowName, { color: theme.text }]}>{perk.name}</Text>
-                    <View style={[styles.vendorBadgeMini, { backgroundColor: theme.primaryLight }]}>
-                      <Text style={[styles.vendorBadgeMiniText, { color: theme.primary }]}>
-                        {perk.badge}
-                      </Text>
-                    </View>
-                  </View>
-                  <Text style={[styles.vendorRowItemCount, { color: theme.textSecondary }]}>
-                    {perk.itemCountText}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.vendorRowRight}>
-                <View style={[styles.vendorViewBtn, { backgroundColor: theme.backgroundElement }]}>
-                  <Text style={[styles.vendorViewBtnText, { color: theme.primary }]}>看品項</Text>
-                  <Ionicons name="chevron-forward" size={12} color={theme.primary} />
-                </View>
-              </View>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <TouchableOpacity
+          style={[
+            styles.vendorRowCard,
+            { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
+          ]}
+          onPress={() =>
+            router.push({ pathname: '/browser', params: { initialUrl: OFFICIAL_REDEEM_LIST_URL } })
+          }
+        >
+          <View style={styles.vendorRowLeft}>
+            <View style={[styles.vendorIconPill, { backgroundColor: theme.primaryLight }]}>
+              <Ionicons name="storefront-outline" size={16} color={theme.primary} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.vendorRowName, { color: theme.text }]}>官網兌換商品清單</Text>
+              <Text style={[styles.vendorRowItemCount, { color: theme.textSecondary }]}>
+                合作店家、可兌換品項與加碼方式，一律以官網公告為準
+              </Text>
+            </View>
+          </View>
+          <View style={styles.vendorRowRight}>
+            <View style={[styles.vendorViewBtn, { backgroundColor: theme.backgroundElement }]}>
+              <Text style={[styles.vendorViewBtnText, { color: theme.primary }]}>前往官網</Text>
+              <Ionicons name="chevron-forward" size={12} color={theme.primary} />
+            </View>
+          </View>
+        </TouchableOpacity>
 
         {/* Security & Privacy Card */}
         <View style={[styles.securityNotice, { backgroundColor: theme.backgroundElement }]}>

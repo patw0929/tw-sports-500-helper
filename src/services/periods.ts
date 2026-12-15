@@ -1,4 +1,4 @@
-import { TaskPeriod, TaskCriteria, PartnerPerk } from '@/types/sports500';
+import { TaskPeriod, TaskCriteria } from '@/types/sports500';
 
 export const FIRST_WAVE_SCHEDULE_RANGES = [
   {
@@ -175,7 +175,15 @@ export const OFFICIAL_SCHEDULE_RANGES = [
 ];
 
 export const CAMPAIGN_UPLOAD_CLOSED_FROM_PERIOD = 99;
-export const IS_CAMPAIGN_UPLOAD_CLOSED = false;
+
+/** 延續活動結束時間（第 10 週最後一刻），超過後所有週次皆停止受理上傳 */
+export const CAMPAIGN_END_TIME = new Date(
+  OFFICIAL_SCHEDULE_RANGES[OFFICIAL_SCHEDULE_RANGES.length - 1].end
+).getTime();
+
+export function isCampaignEnded(nowDate = new Date()): boolean {
+  return nowDate.getTime() > CAMPAIGN_END_TIME;
+}
 
 export interface UpcomingCampaignInfo {
   name: string;
@@ -227,13 +235,13 @@ export const UPCOMING_CAMPAIGN: UpcomingCampaignInfo = {
   keyHighlights: [
     {
       icon: 'sparkles',
-      title: '延續活動「揮汗任務卡」9/29 開跑',
+      title: '延續活動「揮汗任務卡」9/29 ~ 12/06',
       text: '因首波反應熱烈，運動部推出 10 週「揮汗任務卡」，每週審查通過可集 1 點，集滿 9 點達標！',
     },
     {
       icon: 'person-circle-outline',
       title: '舊帳號直接登入・新用戶重啟註冊',
-      text: '先前已註冊過的使用者無需重新申請，屆時直接使用小幫手「一鍵快登」；新參加者可於 9/29 開放後註冊。',
+      text: '先前已註冊過的使用者無需重新申請，可直接使用小幫手「一鍵快登」查詢審查結果與下載證書。',
     },
     {
       icon: 'trophy-outline',
@@ -248,12 +256,12 @@ export const UPCOMING_CAMPAIGN: UpcomingCampaignInfo = {
     {
       icon: 'checkmark-circle-outline',
       title: '首波加碼券兌換效力不變',
-      text: '首波已審查通過領取之 50 元加碼券，115 年 12 月 31 日前皆可至四大超商與全聯正常折抵兌換。',
+      text: '首波已審查通過領取之 50 元加碼券，115 年 12 月 31 日前皆可至官網公告之合作商家折抵兌換，品項請以官網兌換商品清單為準。',
     },
     {
       icon: 'time-outline',
       title: '審查時間約 7 個工作日',
-      text: '延續活動上傳運動截圖後，官方預計於 7 個工作日內完成審查。',
+      text: '延續活動上傳運動截圖後，官方於 7 個工作日內完成審查。',
     },
   ],
 };
@@ -322,7 +330,8 @@ export function getCalculatedPeriods(nowDate = new Date()): TaskPeriod[] {
       isFuture,
       daysLeft,
       hoursLeft,
-      isUploadClosed: item.period >= CAMPAIGN_UPLOAD_CLOSED_FROM_PERIOD,
+      isUploadClosed:
+        item.period >= CAMPAIGN_UPLOAD_CLOSED_FROM_PERIOD || nowTime > CAMPAIGN_END_TIME,
     };
   });
 }
@@ -408,55 +417,10 @@ export const TASK_CRITERIA_LIST: TaskCriteria[] = [
   },
 ];
 
-export const PARTNER_PERKS: PartnerPerk[] = [
-  {
-    id: 'vendor-1',
-    name: '全家便利商店',
-    tag: '活力折抵加碼 50 + 3 元',
-    badge: '50 + 3 元',
-    description: '兌換指定健康鮮食、FMC 系列茶飲、大冰經典/特濃美式拿鐵、果乾堅果等。',
-    url: 'https://500.gov.tw/registrant/intro/vendor-1.html',
-    itemCountText: '308 項可兌換商品',
-    highlights: ['FMC 天然水/不知春茶', '大冰美式/拿鐵', '夏威夷果/纖果乾', '全品項折抵'],
-  },
-  {
-    id: 'vendor-2',
-    name: '7-ELEVEn',
-    tag: '加碼 10% 購物金（50 + 5 元）',
-    badge: '50 + 5 元',
-    description: '持 50 元券購買指定鮮切水果杯、溫泉蛋、雞胸肉等，享加碼 10% 購物金。',
-    url: 'https://500.gov.tw/registrant/intro/vendor-2.html',
-    itemCountText: '473 項可兌換商品',
-    highlights: ['鮮切蘋果/奇異果杯', '石安牧場溫泉蛋', '大成舒迷雞胸肉', '能量補給飲'],
-  },
-  {
-    id: 'vendor-3',
-    name: '萊爾富',
-    tag: '超值商品券加碼（果昔/雞胸肉）',
-    badge: '50 元券',
-    description: '50 元加碼券全額折抵，另有專屬商品券超值加碼品項（果昔、卜蜂雞胸肉等）。',
-    url: 'https://500.gov.tw/registrant/intro/vendor-3.html',
-    itemCountText: '168 項可兌換商品 + 加碼',
-    highlights: ['卜蜂椒麻雞胸肉', '莓完莓了果昔', '統一陽光高纖豆漿', '桂格燕麥飲'],
-  },
-  {
-    id: 'vendor-5',
-    name: '全聯福利中心',
-    tag: '生鮮健康補給全額折抵',
-    badge: '50 元券',
-    description: '持加碼券全額折抵冷藏鮮乳、生鮮無調味麵、機能蛋、運動飲料與冷凍蔬菜。',
-    url: 'https://500.gov.tw/registrant/intro/vendor-5.html',
-    itemCountText: '9 大類健康生鮮品項',
-    highlights: ['光泉/統一高纖豆漿', '大武山機能蛋', '綠巨人青花椰菜粒', '蛋白機能凍'],
-  },
-  {
-    id: 'vendor-7',
-    name: '萬家福 / 樂家康',
-    tag: '運動保健與健身器材折抵',
-    badge: '加碼券',
-    description: '折抵無糖黑咖啡、運動電解質水、高蛋白能量果凍、毛豆與桌球/健身器材。',
-    url: 'https://500.gov.tw/registrant/intro/vendor-7.html',
-    itemCountText: '18 大類運動保健商品',
-    highlights: ['舒跑/寶礦力水得', 'in 能量蛋白機能凍', '葡萄糖胺/乳清蛋白', '網球/桌球健身器材'],
-  },
-];
+/** 兌換商品清單一律以官網為準，App 內不再維護商品、品項數與加碼金額。 */
+export const OFFICIAL_REDEEM_LIST_URL = 'https://500.gov.tw/registrant/intro/all-category.html';
+export const OFFICIAL_RULES_URL = 'https://500.gov.tw/registrant/activity-rules';
+
+/** 官網任務辦法：500 元運動幣發放時間與抵用範圍尚待公告 */
+export const COIN_PAYOUT_NOTICE =
+  '116 年 500 元運動幣的發放時間及抵用範圍，將配合 116 年運動幣政策辦理，官網預計於今年底前另行公告；抽籤結果於 115 年 12 月 31 日前在官網公告。';

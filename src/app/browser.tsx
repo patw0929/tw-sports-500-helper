@@ -40,11 +40,12 @@ const DEFAULT_URL = 'https://500.gov.tw/registrant/access';
 const VENDOR_SHORTCUTS = [
   { label: '登入 / 任務', url: 'https://500.gov.tw/registrant/access' },
   { label: '🔍 證書防偽查驗', url: 'https://500.gov.tw/registrant/certificates/verify' },
-  { label: '🏪 全家 (308項)', url: 'https://500.gov.tw/registrant/intro/vendor-1.html' },
-  { label: '🏪 7-11 (473項)', url: 'https://500.gov.tw/registrant/intro/vendor-2.html' },
-  { label: '🏪 萊爾富 (168項)', url: 'https://500.gov.tw/registrant/intro/vendor-3.html' },
-  { label: '🛒 全聯 (9大類)', url: 'https://500.gov.tw/registrant/intro/vendor-5.html' },
-  { label: '🏸 萬家福 (18大類)', url: 'https://500.gov.tw/registrant/intro/vendor-7.html' },
+  { label: '🛍️ 兌換商品清單', url: 'https://500.gov.tw/registrant/intro/all-category.html' },
+  { label: '🏪 全家', url: 'https://500.gov.tw/registrant/intro/vendor-1.html' },
+  { label: '🏪 7-11', url: 'https://500.gov.tw/registrant/intro/vendor-2.html' },
+  { label: '🏪 萊爾富', url: 'https://500.gov.tw/registrant/intro/vendor-3.html' },
+  { label: '🛒 全聯', url: 'https://500.gov.tw/registrant/intro/vendor-5.html' },
+  { label: '🏸 萬家福', url: 'https://500.gov.tw/registrant/intro/vendor-7.html' },
   { label: '活動首頁', url: 'https://500.gov.tw/registrant/' },
   { label: '任務辦法', url: 'https://500.gov.tw/registrant/activity-rules' },
 ];

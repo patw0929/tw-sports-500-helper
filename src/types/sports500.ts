@@ -43,17 +43,6 @@ export interface TaskCriteria {
   recommendedApps: string[];
 }
 
-export interface PartnerPerk {
-  id: string;
-  name: string;
-  tag: string;
-  badge: string;
-  description: string;
-  url: string;
-  itemCountText: string;
-  highlights: string[];
-}
-
 // Validation helpers
 export function isValidTaiwanId(id: string): boolean {
   if (!id) return false;
