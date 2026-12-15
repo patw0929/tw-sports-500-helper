@@ -77,8 +77,8 @@
     "prepare": "husky",
     "build:apk": "eas build -p android --profile preview",
     "build:aab": "eas build -p android --profile production",
-    "update:preview": "eas update --channel preview --auto",
-    "update:prod": "eas update --channel production --auto",
+    "update:preview": "eas update --channel preview --platform ios --auto && eas update --channel preview --platform android --auto",
+    "update:prod": "eas update --channel production --platform ios --auto && eas update --channel production --platform android --auto",
     "video:promo": "node scripts/generate-promo-video.js"
   },
   "private": true
