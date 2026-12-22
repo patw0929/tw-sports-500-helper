@@ -8,6 +8,7 @@ const ACTIVE_PROFILE_KEY = 'sports500_active_profile_id_v2';
 const BIOMETRIC_KEY = 'sports500_biometric_enabled_v2';
 const THEME_PREFERENCE_KEY = 'sports500_theme_preference_v1';
 const CAMPAIGN_NOTICE_COLLAPSED_KEY = 'sports500_campaign_notice_collapsed_v1';
+const LOTTERY_RESULT_HIDDEN_KEY = 'sports500_lottery_result_115_hidden_v1';
 const ANDROID_DOWNLOAD_DIR_KEY = 'sports500_android_download_dir_v1';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
@@ -225,6 +226,14 @@ export async function getCampaignNoticeCollapsed(): Promise<boolean> {
 
 export async function setCampaignNoticeCollapsed(collapsed: boolean): Promise<void> {
   await setStorageItem(CAMPAIGN_NOTICE_COLLAPSED_KEY, collapsed ? 'true' : 'false');
+}
+
+export async function getLotteryResultHidden(): Promise<boolean> {
+  return (await getStorageItem(LOTTERY_RESULT_HIDDEN_KEY)) === 'true';
+}
+
+export async function setLotteryResultHidden(hidden: boolean): Promise<void> {
+  await setStorageItem(LOTTERY_RESULT_HIDDEN_KEY, hidden ? 'true' : 'false');
 }
 
 export async function getSavedDownloadDirUri(): Promise<string | null> {

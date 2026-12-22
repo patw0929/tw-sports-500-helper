@@ -213,7 +213,7 @@ export const UPCOMING_CAMPAIGN: UpcomingCampaignInfo = {
   rulesSummary:
     '全新「揮汗任務卡」共 10 週機會，每週審核通過集 1 點，集滿 9 點達標！首波前 2 週不計入，自 9/29 重新起算。',
   stampGoalText: '揮汗任務卡・集滿 9 點達標',
-  drawDateAnnouncement: '115 年 12 月 31 日前官網公告抽籤結果',
+  drawDateAnnouncement: '115 年 12 月 22 日已公開抽籤',
   reviewWorkDays: 7,
   rewards: [
     { weeks: 5, title: '集滿 5 點', desc: '銅色數位完成證書', badge: '銅證' },
@@ -229,7 +229,7 @@ export const UPCOMING_CAMPAIGN: UpcomingCampaignInfo = {
     '所上傳之截圖須為運動 APP 原始截圖（不得為 AI 生成、重製、翻拍螢幕或相機拍攝）或路跑賽完賽證明。',
     '截圖須保留完整畫面，嚴禁裁切狀態列、日期或運動數據。',
     '截圖一經送出不得要求修改、更換或補件；缺漏或不清致無法判定將不予通過。',
-    '上傳資料須屬實且為本人實際運動，冒用造假將取消後續活動及明年運動幣資格。',
+    '上傳資料須屬實且為本人實際運動，冒用造假將取消後續活動及 116 年運動幣資格。',
     '審查時間約 7 個工作日，請耐心等候。',
   ],
   keyHighlights: [
@@ -295,7 +295,7 @@ export const UPCOMING_SCHEDULE_RANGES = [
     week: 10,
     text: '11/30 (一) ~ 12/06 (日)',
     label: '延續第 10 週',
-    milestone: '活動最終週（抽籤結果 12/31 前公布）',
+    milestone: '活動最終週（抽籤結果已於 12/22 公布）',
   },
 ];
 
@@ -421,6 +421,76 @@ export const TASK_CRITERIA_LIST: TaskCriteria[] = [
 export const OFFICIAL_REDEEM_LIST_URL = 'https://500.gov.tw/registrant/intro/all-category.html';
 export const OFFICIAL_RULES_URL = 'https://500.gov.tw/registrant/activity-rules';
 
-/** 官網任務辦法：500 元運動幣發放時間與抵用範圍尚待公告 */
-export const COIN_PAYOUT_NOTICE =
-  '116 年 500 元運動幣的發放時間及抵用範圍，將配合 116 年運動幣政策辦理，官網預計於今年底前另行公告；抽籤結果於 115 年 12 月 31 日前在官網公告。';
+/**
+ * 截圖預檢入口開關。115 年活動已停止上傳，暫時隱藏；
+ * 接上 116 年週次與門檻後改回 true，底部分頁與首頁捷徑就會恢復。
+ */
+export const PRECHECK_ENABLED: boolean = false;
+
+/** 115 年加碼券與 115 年運動幣的最後使用時間 */
+export const VOUCHER_END_TIME = new Date('2026-12-31T23:59:59+08:00').getTime();
+
+export function isVoucherExpired(nowDate = new Date()): boolean {
+  return nowDate.getTime() > VOUCHER_END_TIME;
+}
+
+/** 距離加碼券到期還有幾天；12/31 當天為 0 */
+export function getVoucherDaysLeft(nowDate = new Date()): number {
+  return Math.max(0, Math.floor((VOUCHER_END_TIME - nowDate.getTime()) / (1000 * 60 * 60 * 24)));
+}
+
+/** 延續活動抽籤結果（運動部 115/12/22 新聞稿） */
+export const COIN_LOTTERY_RESULT = {
+  eligibility:
+    '取得 115 年延續活動「金級證書」，且身分證字號末 2 碼為下列號碼者中籤（共 51,147 名）：',
+  winningSuffixes: ['07', '09', '13', '29', '41', '47', '55', '75', '80'],
+  steps: [
+    { label: '查詢', text: '115/12/23 上午 10:00 起，登入活動官網查詢結果及領用方式。' },
+    { label: '領取', text: '116/01/18 上午 10:00 起至活動官網領取，可在合作店家消費抵用。' },
+    { label: '期限', text: '116/06/30 前須完成領用，逾期失效。' },
+  ],
+  queryUrl: 'https://500.gov.tw/registrant/access',
+  newsUrl: `https://500.gov.tw/news/115/${encodeURIComponent('116年揮汗有禮X運動幣抽籤活動新聞稿.pdf')}`,
+};
+
+/** 116 年方案預告（運動部 115/12/22 新聞稿與懶人包）；目前僅供預告顯示，尚未接入週次與預檢邏輯 */
+export const CAMPAIGN_116 = {
+  name: '116 年揮汗有禮推動方案',
+  summary: '116 年 1 月 18 日起跑，全年 4 季、每季 12 週，完成每週任務可領 50 元運動幣。',
+  appNotice: '本 App 預計會配合 116 年官網活動更新，敬請期待！',
+  guideUrl: `https://500.gov.tw/news/115/${encodeURIComponent('116年揮汗有禮.pdf')}`,
+  seasons: [
+    { label: '第一季', start: '2027-01-18', end: '2027-04-11', text: '1/18 ~ 4/11' },
+    { label: '第二季', start: '2027-04-12', end: '2027-07-04', text: '4/12 ~ 7/4' },
+    { label: '第三季', start: '2027-07-05', end: '2027-09-26', text: '7/5 ~ 9/26' },
+    { label: '第四季', start: '2027-09-27', end: '2027-12-19', text: '9/27 ~ 12/19' },
+  ],
+  tasks: [
+    { name: '單次運動', general: '30 分鐘', senior: '30 分鐘' },
+    { name: '單日累積步數', general: '8,000 步', senior: '6,000 步' },
+    { name: '單次健走或跑步', general: '5 公里', senior: '3 公里' },
+    { name: '單次騎自行車', general: '15 公里', senior: '10 公里' },
+  ],
+  highlights: [
+    {
+      label: '資格',
+      text: '年滿 16 歲、國內現有戶籍的國民；取得永久居留許可等資格的外籍人士，開放日期另行公告。',
+    },
+    {
+      label: '獎勵',
+      text: '每週任務通過審查可領 50 元運動幣，每季限量 200 萬份，發完為止。',
+    },
+    {
+      label: '證書',
+      text: '分一般組（每週至少上傳 1 次）與專業組（每週至少 3 次），單季累計 5、7、9 週可獲銅、銀、金級證書，不限名額、不跨季累計。',
+    },
+    {
+      label: '上傳',
+      text: '當週紀錄最晚可於次週一上傳；規定期間內，審核前可抽換 1 次、駁回後可補正 1 次。',
+    },
+    {
+      label: '期限',
+      text: '50 元運動幣與證書優惠可用至次季截止日；第四季取得者可用至 116/12/31。',
+    },
+  ],
+};

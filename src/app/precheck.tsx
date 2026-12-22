@@ -17,10 +17,10 @@ export default function PrecheckScreen() {
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
         {/* Header Title */}
         <View style={styles.header}>
-          <Text style={[styles.superTitle, { color: theme.primary }]}>運動部 115 年揮汗有禮</Text>
+          <Text style={[styles.superTitle, { color: theme.primary }]}>運動部揮汗有禮</Text>
           <Text style={[styles.mainTitle, { color: theme.text }]}>運動紀錄截圖預檢</Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            基於運動部演算法進行事前檢查，上傳前及早發現缺漏
+            115 年活動已停止受理上傳，目前仍以 115 年期程與標準比對；116 年規則待更新。
           </Text>
         </View>
 

@@ -2,6 +2,7 @@ import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 import { Colors } from '@/constants/theme';
+import { PRECHECK_ENABLED } from '@/services/periods';
 
 export default function AppTabs() {
   const scheme = useColorScheme();
@@ -44,7 +45,7 @@ export default function AppTabs() {
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="precheck">
+      <NativeTabs.Trigger name="precheck" hidden={!PRECHECK_ENABLED}>
         <NativeTabs.Trigger.Label>截圖預檢</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: 'checkmark.seal', selected: 'checkmark.seal.fill' }}

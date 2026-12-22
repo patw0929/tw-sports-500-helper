@@ -23,6 +23,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme, useThemeContext } from '@/hooks/use-theme';
+import { CAMPAIGN_116 } from '@/services/periods';
 import {
   BiometricsSupportInfo,
   authenticateBiometrics,
@@ -689,7 +690,7 @@ export default function AccountsScreen() {
           <TouchableOpacity
             style={styles.linkRow}
             onPress={() =>
-              handleOpenUrl('https://500.gov.tw/news/115/115年揮汗有禮加碼活動使用說明_0831V4.pdf')
+              handleOpenUrl('https://500.gov.tw/news/115/115年揮汗有禮加碼活動使用說明_0924V8.pdf')
             }
           >
             <Ionicons name="document-text-outline" size={20} color={theme.primary} />
@@ -699,14 +700,12 @@ export default function AccountsScreen() {
 
           <TouchableOpacity
             style={styles.linkRow}
-            onPress={() =>
-              handleOpenUrl(
-                'https://500.gov.tw/news/115/運動幣全民運動加碼方案規劃-懶人包08261609_300dpi.pdf'
-              )
-            }
+            onPress={() => handleOpenUrl(CAMPAIGN_116.guideUrl)}
           >
             <Ionicons name="sparkles-outline" size={20} color={theme.accent} />
-            <Text style={[styles.linkRowText, { color: theme.text }]}>運動部活動懶人包 (PDF)</Text>
+            <Text style={[styles.linkRowText, { color: theme.text }]}>
+              116 年揮汗有禮懶人包 (PDF)
+            </Text>
             <Ionicons name="open-outline" size={16} color={theme.textMuted} />
           </TouchableOpacity>
 

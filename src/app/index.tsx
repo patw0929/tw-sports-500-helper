@@ -4,11 +4,28 @@ import { useCallback, useState, useMemo } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import {
+  Campaign116Card,
+  LotteryResultCard,
+  VoucherReminderCard,
+} from '@/components/campaign-cards';
 import { ThemePickerModal } from '@/components/theme-picker-modal';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme, useThemeContext } from '@/hooks/use-theme';
-import { getCurrentPeriod, OFFICIAL_REDEEM_LIST_URL } from '@/services/periods';
-import { getActiveProfile, getProfiles, setActiveProfile } from '@/services/storage';
+import {
+  getCurrentPeriod,
+  isCampaignEnded,
+  isVoucherExpired,
+  OFFICIAL_REDEEM_LIST_URL,
+  PRECHECK_ENABLED,
+} from '@/services/periods';
+import {
+  getActiveProfile,
+  getLotteryResultHidden,
+  getProfiles,
+  setActiveProfile,
+  setLotteryResultHidden,
+} from '@/services/storage';
 import { maskId, maskPhone, UserProfile } from '@/types/sports500';
 
 export default function HomeScreen() {
@@ -18,6 +35,8 @@ export default function HomeScreen() {
 
   const [activeUser, setActiveUser] = useState<UserProfile | null>(null);
   const [allProfiles, setAllProfiles] = useState<UserProfile[]>([]);
+  // null 表示尚未讀到設定，先不顯示，避免已隱藏的卡片閃現
+  const [lotteryHidden, setLotteryHidden] = useState<boolean | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
 
@@ -31,8 +50,12 @@ export default function HomeScreen() {
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const currentPeriod = useMemo(() => getCurrentPeriod(currentDate), [currentDate]);
 
+  const campaignEnded = isCampaignEnded(currentDate);
+  const voucherExpired = isVoucherExpired(currentDate);
+
   const loadData = useCallback(async () => {
     setCurrentDate(new Date());
+    setLotteryHidden(await getLotteryResultHidden());
     const list = await getProfiles();
     setAllProfiles(list);
     const active = await getActiveProfile();
@@ -54,6 +77,11 @@ export default function HomeScreen() {
   const handleSelectUser = async (user: UserProfile) => {
     await setActiveProfile(user.id);
     setActiveUser(user);
+  };
+
+  const handleHideLottery = () => {
+    setLotteryHidden(true);
+    setLotteryResultHidden(true);
   };
 
   const handleQuickLogin = () => {
@@ -89,7 +117,7 @@ export default function HomeScreen() {
             <Ionicons name="flame" size={24} color="#ffffff" />
           </View>
           <View style={styles.brandTextGroup}>
-            <Text style={[styles.brandSuper, { color: theme.primary }]}>運動部 115 年加碼活動</Text>
+            <Text style={[styles.brandSuper, { color: theme.primary }]}>運動部揮汗有禮活動</Text>
             <View style={styles.brandTitleRow}>
               <Text style={[styles.brandTitle, { color: theme.text }]}>揮汗有禮加碼券小幫手</Text>
               <View
@@ -129,58 +157,65 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Current Period Banner */}
-        <View
-          style={[
-            styles.periodCard,
-            {
-              backgroundColor: currentPeriod.isUploadClosed
-                ? theme.cardBackground
-                : theme.primaryLight,
-              borderColor: currentPeriod.isUploadClosed ? theme.cardBorder : theme.primary,
-            },
-          ]}
-        >
-          <View style={styles.periodCardTop}>
-            <View
-              style={[
-                styles.periodBadge,
-                { backgroundColor: currentPeriod.isUploadClosed ? '#64748B' : theme.primary },
-              ]}
-            >
-              <Text style={styles.periodBadgeText}>{currentPeriod.label}</Text>
-            </View>
-            <View style={styles.periodCountdown}>
-              <Ionicons
-                name={currentPeriod.isUploadClosed ? 'close-circle' : 'time-outline'}
-                size={14}
-                color={currentPeriod.isUploadClosed ? '#DC2626' : theme.primaryDark}
-              />
-              <Text
+        {/* 活動結束後改顯示抽籤結果與116 年預告，不再顯示 115 年週次卡 */}
+        {campaignEnded ? (
+          <>
+            <VoucherReminderCard now={currentDate} onUse={handleQuickLogin} />
+            {lotteryHidden === false && <LotteryResultCard onHide={handleHideLottery} />}
+            <Campaign116Card compact />
+          </>
+        ) : (
+          <View
+            style={[
+              styles.periodCard,
+              {
+                backgroundColor: currentPeriod.isUploadClosed
+                  ? theme.cardBackground
+                  : theme.primaryLight,
+                borderColor: currentPeriod.isUploadClosed ? theme.cardBorder : theme.primary,
+              },
+            ]}
+          >
+            <View style={styles.periodCardTop}>
+              <View
                 style={[
-                  styles.periodCountdownText,
-                  { color: currentPeriod.isUploadClosed ? '#DC2626' : theme.primaryDark },
+                  styles.periodBadge,
+                  { backgroundColor: currentPeriod.isUploadClosed ? '#64748B' : theme.primary },
                 ]}
               >
-                {currentPeriod.isUploadClosed
-                  ? '已停止受理上傳'
-                  : currentPeriod.isCurrent
-                    ? `剩餘 ${currentPeriod.daysLeft} 天 ${currentPeriod.hoursLeft} 小時`
-                    : currentPeriod.isFuture
-                      ? '即將開始'
-                      : '已結束'}
-              </Text>
+                <Text style={styles.periodBadgeText}>{currentPeriod.label}</Text>
+              </View>
+              <View style={styles.periodCountdown}>
+                <Ionicons
+                  name={currentPeriod.isUploadClosed ? 'close-circle' : 'time-outline'}
+                  size={14}
+                  color={currentPeriod.isUploadClosed ? '#DC2626' : theme.primaryDark}
+                />
+                <Text
+                  style={[
+                    styles.periodCountdownText,
+                    { color: currentPeriod.isUploadClosed ? '#DC2626' : theme.primaryDark },
+                  ]}
+                >
+                  {currentPeriod.isUploadClosed
+                    ? '已停止受理上傳'
+                    : currentPeriod.isCurrent
+                      ? `剩餘 ${currentPeriod.daysLeft} 天 ${currentPeriod.hoursLeft} 小時`
+                      : currentPeriod.isFuture
+                        ? '即將開始'
+                        : '已結束'}
+                </Text>
+              </View>
             </View>
+            <Text style={[styles.periodDateText, { color: theme.text }]}>
+              {currentPeriod.dateRangeText}
+            </Text>
+            <Text style={[styles.periodHintText, { color: theme.textSecondary }]}>
+              全新 10 週「揮汗任務卡」集點活動！每週審核通過集 1 點，集滿 9
+              點達標！每週每人限上傳一次。
+            </Text>
           </View>
-          <Text style={[styles.periodDateText, { color: theme.text }]}>
-            {currentPeriod.dateRangeText}
-          </Text>
-          <Text style={[styles.periodHintText, { color: theme.textSecondary }]}>
-            {currentPeriod.isUploadClosed
-              ? '延續活動已於 12/06 結束，已停止受理上傳。審查結果、證書與運動幣公告請至官網查詢。'
-              : '全新 10 週「揮汗任務卡」集點活動！每週審核通過集 1 點，集滿 9 點達標！每週每人限上傳一次。'}
-          </Text>
-        </View>
+        )}
 
         {/* Active Profile Card */}
         <View
@@ -305,7 +340,9 @@ export default function HomeScreen() {
           <View style={styles.loginHintBox}>
             <Ionicons name="information-circle-outline" size={14} color={theme.textMuted} />
             <Text style={[styles.loginHintText, { color: theme.textMuted }]}>
-              可一鍵登入官方「我的任務」頁面，查詢審查狀態及出示加碼券兌換條碼。
+              {voucherExpired
+                ? '可一鍵登入官方「我的任務」頁面，查詢抽籤結果及下載證書。'
+                : '可一鍵登入官方「我的任務」頁面，查詢抽籤結果、下載證書及出示加碼券條碼。'}
             </Text>
           </View>
         </View>
@@ -313,21 +350,23 @@ export default function HomeScreen() {
         {/* Quick Features Grid */}
         <Text style={[styles.sectionHeading, { color: theme.text }]}>常用功能捷徑</Text>
         <View style={styles.gridContainer}>
-          <TouchableOpacity
-            style={[
-              styles.gridCard,
-              { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
-            ]}
-            onPress={() => router.push('/precheck')}
-          >
-            <View style={[styles.gridIconCircle, { backgroundColor: '#FFE8DF' }]}>
-              <Ionicons name="scan" size={24} color="#FF5E1E" />
-            </View>
-            <Text style={[styles.gridCardTitle, { color: theme.text }]}>截圖合格預檢</Text>
-            <Text style={[styles.gridCardDesc, { color: theme.textSecondary }]}>
-              歷史截圖規範診斷對照
-            </Text>
-          </TouchableOpacity>
+          {PRECHECK_ENABLED && (
+            <TouchableOpacity
+              style={[
+                styles.gridCard,
+                { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
+              ]}
+              onPress={() => router.push('/precheck')}
+            >
+              <View style={[styles.gridIconCircle, { backgroundColor: '#FFE8DF' }]}>
+                <Ionicons name="scan" size={24} color="#FF5E1E" />
+              </View>
+              <Text style={[styles.gridCardTitle, { color: theme.text }]}>截圖合格預檢</Text>
+              <Text style={[styles.gridCardDesc, { color: theme.textSecondary }]}>
+                歷史截圖規範診斷對照
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={[
@@ -337,36 +376,43 @@ export default function HomeScreen() {
             onPress={handleQuickLogin}
           >
             <View style={[styles.gridIconCircle, { backgroundColor: '#FFF0EA' }]}>
-              <Ionicons name="cloud-upload" size={24} color="#FF5E1E" />
+              <Ionicons name="ribbon" size={24} color="#FF5E1E" />
             </View>
-            <Text style={[styles.gridCardTitle, { color: theme.text }]}>審核進度與上傳</Text>
+            <Text style={[styles.gridCardTitle, { color: theme.text }]}>抽籤結果與證書</Text>
             <Text style={[styles.gridCardDesc, { color: theme.textSecondary }]}>
               快登官方「我的任務」頁面
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[
-              styles.gridCard,
-              { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
-            ]}
-            onPress={handleQuickLogin}
-          >
-            <View style={[styles.gridIconCircle, { backgroundColor: '#FEF3C7' }]}>
-              <Ionicons name="gift" size={24} color="#F59E0B" />
-            </View>
-            <Text style={[styles.gridCardTitle, { color: theme.text }]}>兌換加碼券</Text>
-            <Text style={[styles.gridCardDesc, { color: theme.textSecondary }]}>
-              超商及門市即時動態條碼
-            </Text>
-          </TouchableOpacity>
+          {!voucherExpired && (
+            <TouchableOpacity
+              style={[
+                styles.gridCard,
+                { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
+              ]}
+              onPress={handleQuickLogin}
+            >
+              <View style={[styles.gridIconCircle, { backgroundColor: '#FEF3C7' }]}>
+                <Ionicons name="gift" size={24} color="#F59E0B" />
+              </View>
+              <Text style={[styles.gridCardTitle, { color: theme.text }]}>兌換加碼券</Text>
+              <Text style={[styles.gridCardDesc, { color: theme.textSecondary }]}>
+                115 年加碼券限用至 12/31
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={[
               styles.gridCard,
               { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
             ]}
-            onPress={() => router.push({ pathname: '/tasks', params: { tab: 'criteria' } })}
+            onPress={() =>
+              router.push({
+                pathname: '/tasks',
+                params: { tab: 'criteria', timestamp: Date.now().toString() },
+              })
+            }
           >
             <View style={[styles.gridIconCircle, { backgroundColor: '#ECFDF5' }]}>
               <Ionicons name="checkmark-done-circle" size={24} color="#10B981" />
@@ -382,52 +428,66 @@ export default function HomeScreen() {
               styles.gridCard,
               { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
             ]}
-            onPress={() => router.push({ pathname: '/tasks', params: { tab: 'schedule' } })}
+            onPress={() =>
+              router.push({
+                pathname: '/tasks',
+                params: { tab: 'schedule', timestamp: Date.now().toString() },
+              })
+            }
           >
             <View style={[styles.gridIconCircle, { backgroundColor: '#EFF6FF' }]}>
               <Ionicons name="calendar-outline" size={24} color="#3B82F6" />
             </View>
-            <Text style={[styles.gridCardTitle, { color: theme.text }]}>10 週任務時程</Text>
+            <Text style={[styles.gridCardTitle, { color: theme.text }]}>116 年活動預告</Text>
             <Text style={[styles.gridCardDesc, { color: theme.textSecondary }]}>
-              查看延續活動各週起迄日
+              四季期程、任務與獎勵
             </Text>
           </TouchableOpacity>
         </View>
 
-        {/* 兌換商品：一律連到官網，App 不內建商品資訊 */}
-        <View style={styles.sectionHeaderRow}>
-          <Text style={[styles.sectionHeading, { color: theme.text, marginTop: 0 }]}>
-            兌換商品與合作店家
-          </Text>
-        </View>
-
-        <TouchableOpacity
-          style={[
-            styles.vendorRowCard,
-            { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
-          ]}
-          onPress={() =>
-            router.push({ pathname: '/browser', params: { initialUrl: OFFICIAL_REDEEM_LIST_URL } })
-          }
-        >
-          <View style={styles.vendorRowLeft}>
-            <View style={[styles.vendorIconPill, { backgroundColor: theme.primaryLight }]}>
-              <Ionicons name="storefront-outline" size={16} color={theme.primary} />
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[styles.vendorRowName, { color: theme.text }]}>官網兌換商品清單</Text>
-              <Text style={[styles.vendorRowItemCount, { color: theme.textSecondary }]}>
-                合作店家、可兌換品項與加碼方式，一律以官網公告為準
+        {/* 兌換商品：一律連到官網，App 不內建商品資訊；加碼券到期後隱藏 */}
+        {!voucherExpired && (
+          <>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={[styles.sectionHeading, { color: theme.text, marginTop: 0 }]}>
+                兌換商品與合作店家
               </Text>
             </View>
-          </View>
-          <View style={styles.vendorRowRight}>
-            <View style={[styles.vendorViewBtn, { backgroundColor: theme.backgroundElement }]}>
-              <Text style={[styles.vendorViewBtnText, { color: theme.primary }]}>前往官網</Text>
-              <Ionicons name="chevron-forward" size={12} color={theme.primary} />
-            </View>
-          </View>
-        </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.vendorRowCard,
+                { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder },
+              ]}
+              onPress={() =>
+                router.push({
+                  pathname: '/browser',
+                  params: { initialUrl: OFFICIAL_REDEEM_LIST_URL },
+                })
+              }
+            >
+              <View style={styles.vendorRowLeft}>
+                <View style={[styles.vendorIconPill, { backgroundColor: theme.primaryLight }]}>
+                  <Ionicons name="storefront-outline" size={16} color={theme.primary} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[styles.vendorRowName, { color: theme.text }]}>
+                    官網兌換商品清單
+                  </Text>
+                  <Text style={[styles.vendorRowItemCount, { color: theme.textSecondary }]}>
+                    合作店家、可兌換品項與加碼方式，一律以官網公告為準
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.vendorRowRight}>
+                <View style={[styles.vendorViewBtn, { backgroundColor: theme.backgroundElement }]}>
+                  <Text style={[styles.vendorViewBtnText, { color: theme.primary }]}>前往官網</Text>
+                  <Ionicons name="chevron-forward" size={12} color={theme.primary} />
+                </View>
+              </View>
+            </TouchableOpacity>
+          </>
+        )}
 
         {/* Security & Privacy Card */}
         <View style={[styles.securityNotice, { backgroundColor: theme.backgroundElement }]}>
